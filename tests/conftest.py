@@ -100,16 +100,26 @@ def images(content: Sphinx) -> List[Path]:
     return [Path(content.outdir / tag["src"]) for tag in _directives(content)]
 
 
+def _find_tex_file(outdir: Path) -> Path:
+    python_tex = outdir / "python.tex"
+    if python_tex.exists():
+        return python_tex
+    tex_files = sorted(outdir.glob("*.tex"))
+    if not tex_files:
+        raise FileNotFoundError(f"No .tex output found in {outdir}")
+    return tex_files[0]
+
+
 @pytest.fixture()
 def legacy_tex_images(content: Sphinx) -> List[Path]:
-    tex = (content.outdir / "python.tex").read_text()
+    tex = _find_tex_file(content.outdir).read_text()
     matches = re.finditer(r"\\sphinxincludegraphics\[\]{(.*?)}", tex)
     return [content.outdir / m.group(1) for m in matches]
 
 
 @pytest.fixture()
 def tex_images(content: Sphinx) -> List[Path]:
-    tex = (content.outdir / "python.tex").read_text()
+    tex = _find_tex_file(content.outdir).read_text()
     matches = re.finditer(r"\\sphinxincludegraphics{{(.*)}\.pdf}", tex)
     return [content.outdir / (m.group(1) + ".pdf") for m in matches]
 

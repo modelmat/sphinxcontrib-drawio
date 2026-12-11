@@ -1,6 +1,6 @@
-# sphinxcontrib-drawio
+# doxtr-drawio
 
-Sphinx Extension adding the `drawio-image` and `drawio-figure` directives.
+Doxtr-maintained fork of `sphinxcontrib-drawio`, providing a Sphinx Extension adding the `drawio-image` and `drawio-figure` directives.
 These are equivalent to the standard `image` and `figure` directives, but
 accept the path to a `.drawio` file and additional options to control
 exporting of the diagram to a suitable image format. 
@@ -20,7 +20,7 @@ issue.
 
 ## Installation
 
-1. `python3 -m pip install sphinxcontrib-drawio`
+1. `python3 -m pip install doxtr-drawio`
 2. In your sphinx config, add:
 
     ```python

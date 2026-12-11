@@ -9,16 +9,23 @@ from sphinx.util.images import get_image_size
 from sphinxcontrib.drawio import DrawIOError
 
 
+def _assert_size_approx(actual, expected, abs_tol: int = 3, rel_tol: float = 0.03) -> None:
+    """Assert (width, height) matches within draw.io version bounding-box tolerance."""
+    for act, exp in zip(actual, expected):
+        tol = max(abs_tol, int(round(exp * rel_tol)))
+        assert abs(act - exp) <= tol, f"size {actual} differs from expected {expected} by > {tol}px"
+
+
 @pytest.mark.sphinx("html", testroot="page-index")
 def test_page_index(images: List[Path]):
     assert images[0].name == "pages.png"
     assert images[1].name == "pages1.png"
     assert images[2].name == "pages2.png"
     assert images[3].name == "pages.png"
-    assert get_image_size(images[0]) == (125, 65)
-    assert get_image_size(images[1]) == (65, 65)
-    assert get_image_size(images[2]) == (65, 65)
-    assert get_image_size(images[3]) == (125, 65)
+    _assert_size_approx(get_image_size(images[0]), (125, 65))
+    _assert_size_approx(get_image_size(images[1]), (65, 65))
+    _assert_size_approx(get_image_size(images[2]), (65, 65))
+    _assert_size_approx(get_image_size(images[3]), (125, 65))
 
 
 @pytest.mark.sphinx("html", testroot="page-index-out-of-range")
@@ -33,8 +40,8 @@ def test_page_index_out_of_range(content: Sphinx, directives: List[Tag]):
 def test_page_name(images: List[Path]):
     assert images[0].name == "pages.png"
     assert images[1].name == "pages1.png"
-    assert get_image_size(images[0]) == (125, 65)
-    assert get_image_size(images[1]) == (65, 65)
+    _assert_size_approx(get_image_size(images[0]), (125, 65))
+    _assert_size_approx(get_image_size(images[1]), (65, 65))
 
 
 @pytest.mark.sphinx("html", testroot="alt")
@@ -60,12 +67,12 @@ def test_width_height(images: List[Path]):
 # noinspection PyTypeChecker
 @pytest.mark.sphinx("html", testroot="scale")
 def test_scale(images: List[Path]):
-    # image size by default is 125x65. the scaling isn't perfect
-    assert get_image_size(images[0]) == (245, 125)
-    assert get_image_size(images[1]) == (1217, 617)
-    assert get_image_size(images[2]) == (64, 34)
-    assert get_image_size(images[3]) == (125, 65)
-    assert get_image_size(images[4]) == (610, 310)
+    # image size by default is ~125x65 (124x64 on draw.io 32+); scaling has small rounding drift
+    _assert_size_approx(get_image_size(images[0]), (245, 125))
+    _assert_size_approx(get_image_size(images[1]), (1217, 617))
+    _assert_size_approx(get_image_size(images[2]), (64, 34))
+    _assert_size_approx(get_image_size(images[3]), (125, 65))
+    _assert_size_approx(get_image_size(images[4]), (610, 310))
 
 
 @pytest.mark.skip(reason="No actual test case")
@@ -95,7 +102,7 @@ def test_figure(content: Sphinx, directives: List[Tag]):
         assert img["alt"] == "_images/" + filename
         assert img["class"] == ["drawio"]
         image_path = content.outdir / img["src"]
-        assert get_image_size(image_path) == size
+        _assert_size_approx(get_image_size(image_path), size)
         imageContainerTag = img.parent
         assert imageContainerTag.name == "figure"
 
@@ -157,11 +164,11 @@ def test_layer_selection(images: List[Path]):
     assert images[2].name == "layers2.png"
     assert images[3].name == "layers3.png"
     assert images[4].name == "layers4.png"
-    assert get_image_size(images[0]) == (125, 65)
-    assert get_image_size(images[1]) == (65, 65)
-    assert get_image_size(images[2]) == (105, 95)
-    assert get_image_size(images[3]) == (125, 215)
-    assert get_image_size(images[4]) == (125, 125)
+    _assert_size_approx(get_image_size(images[0]), (125, 65))
+    _assert_size_approx(get_image_size(images[1]), (65, 65))
+    _assert_size_approx(get_image_size(images[2]), (105, 95))
+    _assert_size_approx(get_image_size(images[3]), (125, 215))
+    _assert_size_approx(get_image_size(images[4]), (125, 125))
 
 
 @pytest.mark.sphinx("html", testroot="layer-not-exist")
