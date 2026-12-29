@@ -15,6 +15,7 @@ from docutils import nodes
 from docutils.nodes import Node, image as docutils_image
 from docutils.parsers.rst import directives
 from docutils.parsers.rst.directives.images import Image
+from sphinx import version_info
 from sphinx.application import Sphinx
 from sphinx.builders import Builder
 from sphinx.config import Config, ENUM
@@ -184,7 +185,9 @@ class DrawIOConverter(ImageConverter):
             node["candidates"][_to] = destpath
         node["uri"] = destpath
 
-        self.env.original_image_uri[destpath] = srcpath
+        # ImageAdapter looks up paths rather than strings since Sphinx 8.1.
+        image_key = Path(destpath) if version_info[:2] >= (8, 1) else destpath
+        self.env.original_image_uri[image_key] = srcpath
         self.env.images.add_file(self.env.docname, destpath)
 
     @staticmethod
@@ -408,7 +411,7 @@ def on_config_inited(app: Sphinx, config: Config) -> None:
 
 
 def on_build_finished(app: Sphinx, exc: Exception) -> None:
-    if app.builder.format == 'html' and exc is None:
+    if app.builder.format == "html" and exc is None:
         this_file_path = os.path.dirname(os.path.realpath(__file__))
         src = os.path.join(this_file_path, "drawio.css")
         dst = os.path.join(app.outdir, "_static")
